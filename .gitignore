@@ -1,2 +1,9 @@
 # The workshop materials are a separate Git repository.
 /OBiWoW-2026-responsible-ai/
+
+# Python byte‑code caches
+__pycache__/
+
+# Task 3 generated files – large and reproducible
+task3/CAS_GRCh38.tsv.gz
+task3/CAS_unmapped.bed
