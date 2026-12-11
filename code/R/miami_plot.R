@@ -292,9 +292,13 @@ miami_plot <- function(top,
   # -- One data frame of points, signed by track ---------------------------------
   points <- data.table::rbindlist(list(
     data.table::data.table(x = x_top, y = top$log10p,
-                           chr_label = top$chr_label),
+                           chr_label = top$chr_label,
+                           track = "CAS",
+                           chrom = top$chrom),
     data.table::data.table(x = x_bottom, y = -bottom$log10p,
-                           chr_label = bottom$chr_label)
+                           chr_label = bottom$chr_label,
+                           track = "IHD",
+                           chrom = bottom$chrom)
   ))
   points[, chr_label := factor(chr_label, levels = axis$chr_label)]
   bad <- !is.finite(points$x) | !is.finite(points$y)
@@ -310,6 +314,21 @@ miami_plot <- function(top,
     pal[(axis$chrom - 1L) %% length(pal) + 1L],
     axis$chr_label
   )
+   # Create a colour group that uses two colours for each dataset based on
+   # chromosome parity (odd/even).
+   points[, color_group := ifelse(track == "CAS",
+                                 ifelse(chrom %% 2L == 1L, "CAS_odd", "CAS_even"),
+                                 ifelse(chrom %% 2L == 1L, "IHD_odd", "IHD_even"))]
+   # Define four colours from the BurgYl palette: two for CAS, two for IHD.
+   discrete_cols <- miami_palette(4, palette = palette)
+   cas_cols <- discrete_cols[1:2]
+   ihd_cols <- discrete_cols[3:4]
+   colour_values <- c(
+     CAS_odd  = cas_cols[1],
+     CAS_even = cas_cols[2],
+     IHD_odd  = ihd_cols[1],
+     IHD_even = ihd_cols[2]
+   )
 
   # -- Symmetric y scale ---------------------------------------------------------
   # Both tracks share one -log10(p) magnitude so the two traits can be
@@ -324,7 +343,7 @@ miami_plot <- function(top,
 
   # -- Assemble the plot -----------------------------------------------------------
   p <- ggplot2::ggplot(points,
-                       ggplot2::aes(x = x, y = y, colour = chr_label))
+                       ggplot2::aes(x = x, y = y, colour = color_group))
 
   if (!single && isTRUE(band_odd_chromosomes) && nrow(axis) > 1L) {
     bands <- axis[chrom %% 2L == 1L]
